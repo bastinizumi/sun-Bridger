@@ -1,0 +1,11 @@
+{
+  "name": "sun-bridger-energy-3d",
+  "version": "1.0.0",
+  "description": "Sun Bridger Energy Pvt Ltd — 3D Solar Website",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "keywords": ["sun-bridger", "solar", "threejs", "3d"],
+  "license": "ISC"
+}
