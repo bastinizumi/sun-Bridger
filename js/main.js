@@ -73,27 +73,36 @@
   let navJumpUntil = 0;
   let scrollTickPending = false;
 
-  // Smooth navbar anchor jumps cleanly bypass hero scroll gate so user can navigate anytime
-  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
-    anchor.addEventListener("click", (e) => {
-      const targetId = anchor.getAttribute("href");
-      if (!targetId || targetId === "#") return;
-      const targetEl = document.querySelector(targetId);
-      if (!targetEl) return;
-      e.preventDefault();
-      navJumpUntil = Date.now() + 1400;
-      if (targetId === "#hero") {
-        if (window.Hero3DController && window.Hero3DController.snapTo) {
-          window.Hero3DController.snapTo(0);
-        }
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        if (window.Hero3DController && window.Hero3DController.snapTo) {
-          window.Hero3DController.snapTo(1);
-        }
-        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  // Delegated smooth anchor navigation works for both header/mobile/modal links at exact Y coordinates
+  document.addEventListener("click", (e) => {
+    const anchor = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if (!anchor) return;
+    const targetId = anchor.getAttribute("href");
+    if (!targetId || targetId === "#") return;
+    const targetEl = document.querySelector(targetId);
+    if (!targetEl) return;
+    e.preventDefault();
+    navJumpUntil = Date.now() + 2600;
+
+    if (mobileDrawer && mobileDrawer.classList.contains("is-open")) {
+      mobileDrawer.classList.remove("is-open");
+      if (mobileMenuBtn) mobileMenuBtn.setAttribute("aria-expanded", "false");
+      mobileDrawer.setAttribute("aria-hidden", "true");
+    }
+
+    if (targetId === "#hero") {
+      if (window.Hero3DController && window.Hero3DController.snapTo) {
+        window.Hero3DController.snapTo(0);
       }
-    });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      if (window.Hero3DController && window.Hero3DController.snapTo) {
+        window.Hero3DController.snapTo(1);
+      }
+      const headerH = header ? header.offsetHeight : 58;
+      const targetY = Math.max(0, Math.round(targetEl.getBoundingClientRect().top + window.scrollY - headerH - 12));
+      window.scrollTo({ top: targetY, behavior: "smooth" });
+    }
   });
 
   // Prevent overly fast wheel flings from skipping past hero before video finishes playing through

@@ -2244,19 +2244,6 @@ body.modal-open {
   will-change: transform;
 }
 
-.about-section,
-.process-section,
-.power-flow-section,
-.why-section,
-.products-section,
-.engineering-section,
-.reviews-section,
-.closing-cta-section,
-.site-footer {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 740px;
-}
-
 /* 3D Scroll Reveal Choreography */
 body.js-anim .reveal-3d {
   opacity: 0;
