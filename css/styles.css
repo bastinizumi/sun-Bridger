@@ -2363,19 +2363,25 @@ body.js-anim .reveal-3d.is-revealed {
 }
 
 @media (max-width: 768px) and (orientation: portrait) {
+  .hero-sequence {
+    height: 230vh;
+    background: #ffffff;
+  }
+
   .hero-sticky {
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
-    padding: calc(var(--header-h) + 14px) 14px 8px;
-    gap: 10px;
+    padding: calc(var(--header-h) + 14px) 14px 16px;
+    gap: 0;
     background:
-      radial-gradient(circle at 50% 14%, rgba(24, 119, 201, 0.25) 0%, transparent 50%),
-      radial-gradient(circle at 50% 86%, rgba(243, 139, 22, 0.14) 0%, transparent 48%),
-      linear-gradient(180deg, #051122 0%, #0a1f3d 52%, #051020 100%);
+      radial-gradient(circle at 12% 18%, rgba(0, 92, 169, 0.08) 0%, transparent 48%),
+      radial-gradient(circle at 88% 24%, rgba(243, 139, 22, 0.09) 0%, transparent 45%),
+      linear-gradient(180deg, #ffffff 0%, #f2f7fd 62%, #e9f2fc 100%);
   }
 
   .hero-mobile-top {
+    order: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2383,49 +2389,53 @@ body.js-anim .reveal-3d.is-revealed {
     width: 100%;
     max-width: 520px;
     gap: 6px;
+    margin-bottom: 14px;
   }
 
   .hero-mobile-eyebrow {
     font-family: var(--font-mono);
     font-size: 9.5px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    color: #8cc4ff;
-    padding: 4px 10px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    color: var(--blue);
+    padding: 4px 11px;
     border-radius: 999px;
-    border: 1px solid rgba(101, 182, 255, 0.28);
-    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(0, 92, 169, 0.22);
+    background: #ffffff;
+    box-shadow: 0 3px 10px rgba(0, 92, 169, 0.07);
   }
 
   .hero-mobile-title {
     font-family: var(--font-display);
-    font-size: clamp(27px, 8.2vw, 39px);
+    font-size: clamp(28px, 8.4vw, 39px);
     font-weight: 800;
     line-height: 0.94;
     letter-spacing: 0.015em;
-    color: #ffffff;
+    color: var(--ink);
     text-transform: uppercase;
   }
 
   .hero-mobile-title span {
-    color: var(--gold-bright);
+    color: var(--gold);
   }
 
   .hero-mobile-sub {
     font-size: 12.5px;
-    color: rgba(226, 236, 248, 0.78);
-    line-height: 1.4;
+    color: var(--ink-muted);
+    line-height: 1.42;
   }
 
   .hero-video-stage {
+    order: 2;
     width: 100%;
     max-width: 560px;
     height: auto;
     aspect-ratio: 848 / 382;
     flex-shrink: 0;
-    border-radius: 14px;
-    border: 1px solid rgba(101, 182, 255, 0.26);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 38px rgba(0, 92, 169, 0.24);
+    border-radius: 12px 12px 0 0;
+    border: 1px solid #d2e1f3;
+    border-bottom: none;
+    box-shadow: 0 14px 34px rgba(10, 27, 51, 0.12);
   }
 
   .hero-video,
@@ -2434,20 +2444,35 @@ body.js-anim .reveal-3d.is-revealed {
     transform: none;
   }
 
+  .hero-hud {
+    order: 3;
+    position: relative;
+    bottom: auto;
+    width: 100%;
+    max-width: 560px;
+    padding: 9px 12px;
+    background: #0a1b33;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 12px 26px rgba(10, 27, 51, 0.15);
+  }
+
   .hero-mobile-bottom {
+    order: 4;
     display: flex;
     flex-direction: column;
     width: 100%;
     max-width: 520px;
-    gap: 10px;
+    gap: 11px;
+    margin-top: 14px;
   }
 
   .hero-mobile-story {
     padding: 11px 14px;
     border-radius: 10px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-left: 3px solid var(--gold-bright);
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-left: 3.5px solid var(--gold);
+    box-shadow: var(--shadow-sm);
     text-align: left;
   }
 
@@ -2457,13 +2482,13 @@ body.js-anim .reveal-3d.is-revealed {
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.14em;
-    color: var(--gold-bright);
+    color: var(--blue);
     margin-bottom: 3px;
   }
 
   .hero-mobile-story__text {
     font-size: 12.5px;
-    color: rgba(240, 246, 255, 0.88);
+    color: var(--ink-muted);
     line-height: 1.45;
   }
 
@@ -2486,9 +2511,9 @@ body.js-anim .reveal-3d.is-revealed {
     justify-content: center;
     padding: 11px 12px;
     border-radius: 6px;
-    border: 1px solid rgba(140, 196, 255, 0.45);
-    background: rgba(255, 255, 255, 0.06);
-    color: #ffffff;
+    border: 1px solid var(--blue);
+    background: #ffffff;
+    color: var(--blue);
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 600;
@@ -2496,28 +2521,62 @@ body.js-anim .reveal-3d.is-revealed {
     text-transform: uppercase;
   }
 
-  .hero-hud {
-    position: relative;
-    bottom: auto;
-    width: 100%;
-    max-width: 520px;
-    padding: 4px 2px 2px;
-    background: transparent;
+  .hero-mobile-proof {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .hero-mobile-proof__item {
+    padding: 9px 6px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .hero-mobile-proof__item strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--blue);
+  }
+
+  .hero-mobile-proof__item span {
+    display: block;
+    margin-top: 3px;
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
   }
 }
 
 @media (max-width: 768px) and (orientation: portrait) and (max-height: 700px) {
   .hero-sticky {
-    padding: calc(var(--header-h) + 8px) 12px 6px;
-    gap: 6px;
+    padding: calc(var(--header-h) + 8px) 12px 10px;
+  }
+
+  .hero-mobile-top {
+    margin-bottom: 10px;
+    gap: 4px;
   }
 
   .hero-mobile-title {
-    font-size: clamp(23px, 7vw, 30px);
+    font-size: clamp(23px, 7.2vw, 31px);
   }
 
   .hero-mobile-sub {
     font-size: 11.5px;
+  }
+
+  .hero-mobile-bottom {
+    margin-top: 10px;
+    gap: 8px;
   }
 
   .hero-mobile-story {
@@ -2532,6 +2591,14 @@ body.js-anim .reveal-3d.is-revealed {
   .hero-mobile-btn-outline {
     padding: 9px 10px;
     font-size: 10.5px;
+  }
+
+  .hero-mobile-proof__item {
+    padding: 7px 4px;
+  }
+
+  .hero-mobile-proof__item strong {
+    font-size: 17px;
   }
 }
 
