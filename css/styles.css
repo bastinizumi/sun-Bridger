@@ -459,11 +459,9 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  transition: opacity 0.16s ease;
+  background: rgba(255, 255, 255, 0.99);
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  transition: opacity 0.12s ease;
 }
 
 .hero-hd-logo img {
@@ -474,24 +472,24 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 .hero-hd-logo--corner {
-  left: 1.6%;
-  top: 2.0%;
-  width: 26.8%;
-  height: 10.6%;
-  padding: 0.65% 1.1%;
-  border-radius: clamp(6px, 0.8vw, 12px);
-  box-shadow: 0 6px 24px rgba(6, 15, 29, 0.16);
+  left: 1.4%;
+  top: 1.8%;
+  width: 28.2%;
+  height: 14.0%;
+  padding: 0.9% 1.4%;
+  border-radius: clamp(8px, 0.95vw, 14px);
+  box-shadow: 0 8px 26px rgba(6, 15, 29, 0.18);
   opacity: 1;
 }
 
 .hero-hd-logo--finale {
   left: 50%;
-  top: 7.0%;
+  top: 5.8%;
   transform: translateX(-50%);
-  width: 40.5%;
-  height: 14.5%;
-  padding: 0.9% 1.5%;
-  border-radius: clamp(8px, 1.1vw, 16px);
+  width: 42.5%;
+  height: 17.8%;
+  padding: 1.2% 2.0%;
+  border-radius: clamp(10px, 1.2vw, 18px);
   box-shadow: 0 12px 36px rgba(6, 15, 29, 0.20);
   opacity: 0;
 }
