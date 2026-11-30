@@ -77,23 +77,30 @@ function createServer() {
   });
 }
 
-function startServer(port) {
+function startServer(port, host) {
   const server = createServer();
   server.on("error", (err) => {
     if (err.code === "EADDRINUSE") {
-      startServer(port + 1);
+      startServer(port + 1, host);
+    } else if (!host && (err.code === "EAFNOSUPPORT" || err.code === "EADDRNOTAVAIL")) {
+      startServer(port, "127.0.0.1");
     } else {
       console.error("Server error:", err);
       process.exit(1);
     }
   });
-  server.listen(port, "127.0.0.1", () => {
+  const onListening = () => {
     console.log("");
     console.log("  Sun Bridger Energy Website is running!");
-    console.log(`  Local URL: http://localhost:${port}`);
+    console.log(`  Local URL: http://localhost:${port}  (or http://127.0.0.1:${port})`);
     console.log("  Press Ctrl+C to stop.");
     console.log("");
-  });
+  };
+  if (host) {
+    server.listen(port, host, onListening);
+  } else {
+    server.listen(port, onListening);
+  }
 }
 
 startServer(DEFAULT_PORT);
