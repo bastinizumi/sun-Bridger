@@ -1,13 +1,15 @@
 /* ==========================================================================
    SUN BRIDGER ENERGY — SILENT VIDEO SCROLL SCRUBBING ENGINE
    - Enforces zero audio (MP4 has no audio track + muted lock)
-   - Smoothly scrubs hero-story.mp4 purely on scroll (forward & backward)
-   - Uses background sequential frame-cache on desktop for zero-lag reverse scrub
+   - Keeps native GPU <video> visible when settled for crispest original clarity
+   - Uses background 96-frame cache ONLY while actively scrubbing on desktop
+   - Seamlessly hides the bottom-right Gemini sparkle without cropping or zooming
    ========================================================================== */
 
 (function () {
   const video = document.getElementById("heroVideo");
   const frameCanvas = document.getElementById("heroFrameCanvas");
+  const patchCanvas = document.getElementById("heroWatermarkPatch");
   const heroSection = document.getElementById("hero");
   if (!video) return;
 
@@ -17,6 +19,12 @@
   video.defaultMuted = true;
   video.volume = 0;
   video.pause();
+
+  if (patchCanvas) {
+    patchCanvas.width = 68;
+    patchCanvas.height = 58;
+  }
+  const patchCtx = patchCanvas ? patchCanvas.getContext("2d", { alpha: false }) : null;
 
   const controller = {
     targetProgress: 0,
@@ -30,13 +38,46 @@
 
   let duration = 0;
   let lastSeekAt = 0;
+  let lastMoveAt = 0;
   let lastDrawnIdx = -1;
   let cacheReady = false;
+  let isActivelyScrubbing = false;
+  let pendingCrispHandoff = false;
   const cachedFrames = [];
+
+  function updateWatermarkPatch(sourceMedia, srcW, srcH) {
+    if (!patchCtx || !sourceMedia || !srcW || !srcH) return;
+    try {
+      patchCtx.imageSmoothingEnabled = true;
+      patchCtx.imageSmoothingQuality = "high";
+      // Sample nearby background pixels immediately left of the bottom-right sparkle
+      const sx = Math.floor(srcW * 0.80);
+      const sy = Math.floor(srcH * 0.84);
+      const sw = Math.max(16, Math.floor(srcW * 0.085));
+      const sh = Math.max(16, Math.floor(srcH * 0.13));
+      patchCtx.drawImage(sourceMedia, sx, sy, sw, sh, 0, 0, patchCanvas.width, patchCanvas.height);
+    } catch (_) { }
+  }
 
   video.addEventListener("loadeddata", () => {
     if (video.currentTime === 0) {
       try { video.currentTime = 0.001; } catch (_) { }
+    }
+    if (video.readyState >= 2) {
+      updateWatermarkPatch(video, video.videoWidth, video.videoHeight);
+    }
+  });
+
+  video.addEventListener("seeked", () => {
+    if (video.readyState >= 2 && (!frameCanvas || !frameCanvas.classList.contains("is-active"))) {
+      updateWatermarkPatch(video, video.videoWidth, video.videoHeight);
+    }
+    if (pendingCrispHandoff && !isActivelyScrubbing && frameCanvas) {
+      pendingCrispHandoff = false;
+      frameCanvas.classList.remove("is-active");
+      if (video.readyState >= 2) {
+        updateWatermarkPatch(video, video.videoWidth, video.videoHeight);
+      }
     }
   });
 
@@ -51,9 +92,9 @@
     }
   });
 
-  // Sequentially buffer ~68 crisp forward-decoded frames once so reverse scrubbing is instant!
+  // Sequentially buffer 96 crisp forward-decoded frames once so reverse scrubbing is instant
   function startDesktopFrameCache() {
-    const targetCount = 68;
+    const targetCount = 96;
     const bufVid = document.createElement("video");
     bufVid.src = video.currentSrc || "assets/hero-story.mp4";
     bufVid.muted = true;
@@ -74,11 +115,12 @@
       bufVid.removeAttribute("src");
       bufVid.load();
       bufVid.remove();
-      if (ok && cachedFrames.length >= 36 && ctx) {
+      if (ok && cachedFrames.length >= 48 && ctx) {
         cacheReady = true;
-        frameCanvas.classList.add("is-ready");
-        video.classList.add("is-hidden");
-        drawCachedFrame(controller.smoothProgress, true);
+        if (isActivelyScrubbing) {
+          frameCanvas.classList.add("is-active");
+          drawCachedFrame(controller.smoothProgress, true);
+        }
       } else {
         cachedFrames.forEach((bmp) => bmp && bmp.close && bmp.close());
         cachedFrames.length = 0;
@@ -112,12 +154,12 @@
       if ("requestVideoFrameCallback" in bufVid) {
         bufVid.requestVideoFrameCallback(captureStep);
       } else {
-        setTimeout(captureStep, 36);
+        setTimeout(captureStep, 30);
       }
     }
 
     bufVid.addEventListener("loadeddata", () => {
-      bufVid.playbackRate = 3.0;
+      bufVid.playbackRate = 1.8;
       const playPromise = bufVid.play();
       if (playPromise && playPromise.catch) {
         playPromise.catch(() => finishCache(false));
@@ -125,14 +167,14 @@
       if ("requestVideoFrameCallback" in bufVid) {
         bufVid.requestVideoFrameCallback(captureStep);
       } else {
-        setTimeout(captureStep, 36);
+        setTimeout(captureStep, 30);
       }
     });
 
     bufVid.addEventListener("error", () => finishCache(false));
     setTimeout(() => {
-      if (!cacheReady && !stopped) finishCache(cachedFrames.length >= 42);
-    }, 9000);
+      if (!cacheReady && !stopped) finishCache(cachedFrames.length >= 48);
+    }, 10500);
   }
 
   function findNearestFrame(idx) {
@@ -151,24 +193,10 @@
     if (!force && idx === lastDrawnIdx) return;
     const bmp = findNearestFrame(idx);
     if (bmp && ctx) {
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
       ctx.drawImage(bmp, 0, 0, frameCanvas.width, frameCanvas.height);
-      // Clean soft patch over bottom-right AI sparkle corner before edge overscan
-      const cw = frameCanvas.width;
-      const ch = frameCanvas.height;
-      ctx.save();
-      ctx.filter = "blur(6px)";
-      ctx.drawImage(
-        bmp,
-        Math.floor(cw * 0.78),
-        Math.floor(ch * 0.80),
-        Math.floor(cw * 0.11),
-        Math.floor(ch * 0.16),
-        Math.floor(cw * 0.89),
-        Math.floor(ch * 0.82),
-        Math.ceil(cw * 0.12),
-        Math.ceil(ch * 0.19)
-      );
-      ctx.restore();
+      updateWatermarkPatch(bmp, frameCanvas.width, frameCanvas.height);
       lastDrawnIdx = idx;
     }
   }
@@ -183,18 +211,40 @@
   function tick(now) {
     if (isHeroVisible && !document.hidden) {
       const diff = controller.targetProgress - controller.smoothProgress;
-      if (Math.abs(diff) > 0.0004) {
-        controller.smoothProgress += diff * 0.12;
+      const isMoving = Math.abs(diff) > 0.0012;
+      if (isMoving) {
+        controller.smoothProgress += diff * 0.14;
+        lastMoveAt = now;
       } else {
         controller.smoothProgress = controller.targetProgress;
       }
 
+      isActivelyScrubbing = isMoving || (now - lastMoveAt < 160);
       const p = controller.smoothProgress;
+      const targetTime = duration > 0 ? Math.max(0.001, Math.min(duration - 0.04, p * duration)) : 0;
 
-      if (cacheReady) {
-        drawCachedFrame(p, false);
+      if (cacheReady && frameCanvas) {
+        if (isActivelyScrubbing) {
+          pendingCrispHandoff = false;
+          if (!frameCanvas.classList.contains("is-active")) {
+            frameCanvas.classList.add("is-active");
+          }
+          drawCachedFrame(p, false);
+        } else if (duration > 0) {
+          if (Math.abs(video.currentTime - targetTime) > 0.03) {
+            if (!video.seeking && now - lastSeekAt > 110) {
+              pendingCrispHandoff = true;
+              video.currentTime = targetTime;
+              lastSeekAt = now;
+            }
+          } else if (!video.seeking && frameCanvas.classList.contains("is-active")) {
+            frameCanvas.classList.remove("is-active");
+            if (video.readyState >= 2) {
+              updateWatermarkPatch(video, video.videoWidth, video.videoHeight);
+            }
+          }
+        }
       } else if (duration > 0) {
-        const targetTime = Math.max(0, Math.min(duration - 0.04, p * duration));
         if (!video.seeking && now - lastSeekAt > 42 && Math.abs(video.currentTime - targetTime) > 0.03) {
           video.currentTime = targetTime;
           lastSeekAt = now;
