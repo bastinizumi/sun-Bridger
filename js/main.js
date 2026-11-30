@@ -39,11 +39,31 @@
   syncHeaderHeight();
   window.addEventListener("resize", syncHeaderHeight, { passive: true });
 
+  const mobileSceneTag = document.getElementById("mobileSceneTag");
+  const mobileSceneText = document.getElementById("mobileSceneText");
+  const mobileScenes = [
+    { until: 0.22, tag: "01 / 04 • CUSTOM SOLAR DESIGN", text: "Precision rooftop solar engineering tailored for high daily generation." },
+    { until: 0.48, tag: "02 / 04 • CERTIFIED EPC INSTALL", text: "Safety-harnessed specialists fitting leak-proof mounting structures." },
+    { until: 0.84, tag: "03 / 04 • SUNGROW TELEMETRY", text: "Real-time generation monitoring via iSolarCloud on tablet & mobile." },
+    { until: 1.01, tag: "04 / 04 • 25-YR CLEAN ENERGY", text: "Trusted solar power backed by Chennai's dedicated O&M engineering team." }
+  ];
+  let lastMobileSceneIdx = -1;
+
   function updateHeroHUD(progress) {
     const clamped = Math.max(0, Math.min(1, progress));
     const frame = Math.max(1, Math.min(114, Math.round(clamped * 113) + 1));
     if (frameCurrent) frameCurrent.textContent = String(frame).padStart(3, "0");
     if (heroProgressFill) heroProgressFill.style.width = `${Math.max(4, clamped * 100)}%`;
+
+    if (mobileSceneTag && mobileSceneText) {
+      const idx = mobileScenes.findIndex((s) => clamped <= s.until);
+      const safeIdx = idx === -1 ? mobileScenes.length - 1 : idx;
+      if (safeIdx !== lastMobileSceneIdx) {
+        lastMobileSceneIdx = safeIdx;
+        mobileSceneTag.textContent = mobileScenes[safeIdx].tag;
+        mobileSceneText.textContent = mobileScenes[safeIdx].text;
+      }
+    }
   }
 
   if (window.Hero3DController) {
