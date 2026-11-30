@@ -10,6 +10,7 @@
   const video = document.getElementById("heroVideo");
   const frameCanvas = document.getElementById("heroFrameCanvas");
   const patchCanvas = document.getElementById("heroWatermarkPatch");
+  const videoStage = document.getElementById("heroVideoStage");
   const heroSection = document.getElementById("hero");
   if (!video) return;
 
@@ -221,6 +222,9 @@
 
       isActivelyScrubbing = isMoving || (now - lastMoveAt < 160);
       const p = controller.smoothProgress;
+      if (videoStage) {
+        videoStage.classList.toggle("is-finale", p >= 0.902);
+      }
       const targetTime = duration > 0 ? Math.max(0.001, Math.min(duration - 0.04, p * duration)) : 0;
 
       if (cacheReady && frameCanvas) {
