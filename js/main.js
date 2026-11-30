@@ -540,7 +540,9 @@
     w.addEventListener("click", () => setKinetic(Number(w.dataset.kinetic)));
     w.addEventListener("mouseenter", () => setKinetic(Number(w.dataset.kinetic)));
   });
-  setInterval(() => setKinetic((kineticIdx + 1) % data.kineticMessages.length), 4500);
+  setInterval(() => {
+    if (!document.hidden) setKinetic((kineticIdx + 1) % data.kineticMessages.length);
+  }, 4500);
 
   // --- 6. 3D TILT HOVER CARDS (Desktop fine pointer only -> zero touch lag) ---
   const canHoverTilt = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -576,11 +578,11 @@
     specModalContent.innerHTML = `
       <div class="modal-grid">
         <div class="modal-img-box">
-          <img src="${prod.image}" alt="${prod.name}" />
+          <img src="${prod.image}" alt="${prod.name}" decoding="async" />
         </div>
         <div>
           <span class="eyebrow">${prod.categoryLabel}</span>
-          <h3 id="specModalTitle" class="section-title" style="font-size:38px;">${prod.name}</h3>
+          <h3 id="specModalTitle" class="section-title modal-prod-title">${prod.name}</h3>
           <p style="color:var(--blue);font-weight:600;margin:6px 0 12px;">${prod.subtitle}</p>
           <p style="color:var(--ink-muted);font-size:14.5px;">${prod.summary}</p>
           <ul class="modal-specs-list">
@@ -608,12 +610,14 @@
     }
     specModal.classList.add("is-open");
     specModal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
   }
 
   function closeSpecModal() {
     if (!specModal) return;
     specModal.classList.remove("is-open");
     specModal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
   }
   if (specModalClose) specModalClose.addEventListener("click", closeSpecModal);
   if (specModalBackdrop) specModalBackdrop.addEventListener("click", closeSpecModal);
@@ -631,7 +635,7 @@
       card.innerHTML = `
         <div class="product-card__media">
           <span class="product-card__cat">${prod.categoryLabel}</span>
-          <img src="${prod.image}" alt="${prod.name}" loading="lazy" />
+          <img src="${prod.image}" alt="${prod.name}" loading="lazy" decoding="async" />
         </div>
         <div class="product-card__body">
           <h3 class="product-card__title">${prod.name}</h3>
@@ -685,7 +689,7 @@
         </div>
       </div>
       <div class="eng-visual">
-        <img class="eng-visual__img" src="${item.visualImg}" alt="${item.visualTitle}" />
+        <img class="eng-visual__img" src="${item.visualImg}" alt="${item.visualTitle}" loading="lazy" decoding="async" />
         <div class="eng-visual__meta">
           <h4>${item.visualTitle}</h4>
           <p>${item.visualSub}</p>

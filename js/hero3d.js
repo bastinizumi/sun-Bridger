@@ -45,7 +45,7 @@
   let maxCachedIdx = -1;
   let isActivelyScrubbing = false;
   let pendingCrispHandoff = false;
-  const targetCount = 96;
+  const targetCount = 72;
   const cachedFrames = new Array(targetCount);
 
   video.addEventListener("loadeddata", () => {
