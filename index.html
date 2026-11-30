@@ -63,89 +63,18 @@
 
   <main>
     <!-- ============================================================
-         HERO: ULTRA-HD 3D DEPTH-PARALLAX + SCROLL-SCRUBBED CINEMA STAGE
+         HERO: SILENT SCROLL-SCRUBBED VIDEO STORY
          ============================================================ -->
     <section class="hero-sequence" id="hero">
       <div class="hero-sticky">
-        <div class="hero-canvas-wrap">
-          <canvas id="hero3dCanvas"></canvas>
-          <div class="hero-vignette"></div>
-          <div class="hero-sun-flare" id="heroSunFlare"></div>
+        <h1 class="sr-only">Sun Bridger Energy Pvt Ltd — Solar is more affordable than you think</h1>
+        <div class="hero-video-stage">
+          <video id="heroVideo" class="hero-video" src="assets/hero-story.mp4" muted playsinline preload="auto"
+            disablepictureinpicture></video>
+          <canvas id="heroFrameCanvas" class="hero-frame-canvas" aria-hidden="true"></canvas>
         </div>
 
-        <div class="hero-overlay">
-          <div class="hero-headline-stage" id="heroStageText">
-            <!-- Chapter 0: Dispatch Van (00:00) -->
-            <div class="hero-chapter is-active" data-chapter="0">
-              <span class="hero-kicker">SUNBRIDGER ENERGY &bull; +91 73059 58738</span>
-              <h1 class="hero-title">
-                SOLAR IS MORE AFFORDABLE<br />
-                <span class="serif-italic">than</span> YOU THINK.
-              </h1>
-              <div class="hero-rule"></div>
-              <p class="hero-sub">
-                Make it yours. One Time Investment. Lifetime Savings. Official distributor for Sungrow Inverters &amp; Grew Solar Panels across Tamil Nadu &amp; Kerala.
-              </p>
-            </div>
-
-            <!-- Chapter 1: Home Arrival + Van (00:01 - 00:02) -->
-            <div class="hero-chapter" data-chapter="1">
-              <span class="hero-kicker">ONE TIME INVESTMENT &bull; LIFETIME SAVINGS</span>
-              <h2 class="hero-title">
-                WE DESIGN SOLAR<br />
-                SYSTEMS <span class="serif-italic">for</span> LIVING.
-              </h2>
-              <div class="hero-rule"></div>
-              <p class="hero-sub">
-                High-quality solar panels, inverters, and accessories to meet residential, commercial, and industrial needs.
-              </p>
-            </div>
-
-            <!-- Chapter 2: Rooftop Install (00:03 - 00:05) -->
-            <div class="hero-chapter" data-chapter="2">
-              <span class="hero-kicker">150+ TRAINED EPC ENGINEERS</span>
-              <h2 class="hero-title">
-                BUILT <span class="serif-italic">for</span><br />
-                YOUR HOME.
-              </h2>
-              <div class="hero-rule"></div>
-              <p class="hero-sub">
-                Precision mounting rails, Grew Solar Mono &amp; Bifacial PERC modules, and weather-tight installation
-                built to outlast the roof.
-              </p>
-            </div>
-
-            <!-- Chapter 3: White EV Car + Wall Inverter (00:06 - 00:07) -->
-            <div class="hero-chapter" data-chapter="3">
-              <span class="hero-kicker">SUNGROW SMART INVERTER &amp; EV READY</span>
-              <h2 class="hero-title">
-                ENERGY <span class="serif-italic">In</span><br />
-                MOTION.
-              </h2>
-              <div class="hero-rule"></div>
-              <p class="hero-sub">
-                Sungrow String, Central &amp; MLPE intelligence delivering up to 99% efficiency and clean everyday power
-                for modern homes &amp; EVs.
-              </p>
-            </div>
-
-            <!-- Chapter 4: Sunset Estate Wide (00:08 - 00:10) -->
-            <div class="hero-chapter" data-chapter="4">
-              <span class="hero-kicker">14,000+ INSTALLED CAPACITY • 2,500+ PROJECTS</span>
-              <h2 class="hero-title">
-                TURN SUNLIGHT <span class="serif-italic">into</span><br />
-                EVERYDAY POWER.
-              </h2>
-              <div class="hero-rule"></div>
-              <p class="hero-sub">
-                Trusted across Chennai, Tamil Nadu &amp; Kerala with 15+ years in business and 30-year linear
-                performance assurance.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Clean Minimal Bottom HUD: Scroll Counter & Direction Cue -->
+        <!-- Minimal Bottom HUD: Scroll Counter & Progress Bar -->
         <div class="hero-hud">
           <div class="hero-hud__left">
             <div class="frame-counter">

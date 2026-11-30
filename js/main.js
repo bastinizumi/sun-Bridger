@@ -26,29 +26,16 @@
     });
   }
 
-  // --- 2. SCROLL-DRIVEN CINEMA HERO (001 / 114 -> 114 / 114) ---
+  // --- 2. SCROLL-DRIVEN VIDEO STORY HUD (001 / 114 -> 114 / 114) ---
   const heroSection = document.getElementById("hero");
   const frameCurrent = document.getElementById("frameCurrent");
   const heroProgressFill = document.getElementById("heroProgressFill");
-  const heroChapters = document.querySelectorAll(".hero-chapter");
-
-  let activeHeroChapter = 0;
-
-  function setHeroChapterUI(idx) {
-    if (idx === activeHeroChapter) return;
-    activeHeroChapter = idx;
-    heroChapters.forEach((el, i) => el.classList.toggle("is-active", i === idx));
-  }
 
   function updateHeroHUD(progress) {
     const clamped = Math.max(0, Math.min(1, progress));
     const frame = Math.max(1, Math.min(114, Math.round(clamped * 113) + 1));
     if (frameCurrent) frameCurrent.textContent = String(frame).padStart(3, "0");
     if (heroProgressFill) heroProgressFill.style.width = `${Math.max(4, clamped * 100)}%`;
-
-    // Aligns chapter headline crossfade to the 5 visual dissolve peaks [0, 0.25, 0.5, 0.75, 1]
-    const chIdx = Math.min(4, Math.round(clamped * 4));
-    setHeroChapterUI(chIdx);
   }
 
   if (window.Hero3DController) {

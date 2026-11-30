@@ -14,6 +14,7 @@ const MIME_TYPES = {
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".webp": "image/webp",
+  ".mp4": "video/mp4",
   ".svg": "image/svg+xml",
   ".ico": "image/x-icon"
 };
@@ -39,10 +40,37 @@ function createServer() {
       return;
     }
 
+    const stat = fs.statSync(filePath);
+    const total = stat.size;
     const ext = path.extname(filePath).toLowerCase();
+    const contentType = MIME_TYPES[ext] || "application/octet-stream";
     const cacheControl = ext === ".html" ? "no-cache" : "public, max-age=3600";
+
+    const range = req.headers.range;
+    if (range) {
+      const parts = range.replace(/bytes=/, "").split("-");
+      const start = parseInt(parts[0], 10);
+      const end = parts[1] ? parseInt(parts[1], 10) : total - 1;
+      if (Number.isNaN(start) || start >= total || end >= total || start > end) {
+        res.writeHead(416, { "Content-Range": `bytes */${total}` });
+        res.end();
+        return;
+      }
+      res.writeHead(206, {
+        "Content-Range": `bytes ${start}-${end}/${total}`,
+        "Accept-Ranges": "bytes",
+        "Content-Length": end - start + 1,
+        "Content-Type": contentType,
+        "Cache-Control": cacheControl
+      });
+      fs.createReadStream(filePath, { start, end }).pipe(res);
+      return;
+    }
+
     res.writeHead(200, {
-      "Content-Type": MIME_TYPES[ext] || "application/octet-stream",
+      "Content-Type": contentType,
+      "Content-Length": total,
+      "Accept-Ranges": "bytes",
       "Cache-Control": cacheControl
     });
     fs.createReadStream(filePath).pipe(res);
@@ -61,7 +89,7 @@ function startServer(port) {
   });
   server.listen(port, "127.0.0.1", () => {
     console.log("");
-    console.log("  Sun Bridger Energy 3D Website is running!");
+    console.log("  Sun Bridger Energy Website is running!");
     console.log(`  Local URL: http://localhost:${port}`);
     console.log("  Press Ctrl+C to stop.");
     console.log("");
