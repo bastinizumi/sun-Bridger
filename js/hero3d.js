@@ -3,13 +3,11 @@
    - Enforces zero audio (MP4 has no audio track + muted lock)
    - Keeps native GPU <video> visible when settled for crispest original clarity
    - Progressive background frame cache (never display:none!) for instant scroll
-   - Seamlessly hides the bottom-right Gemini sparkle without cropping or zooming
    ========================================================================== */
 
 (function () {
   const video = document.getElementById("heroVideo");
   const frameCanvas = document.getElementById("heroFrameCanvas");
-  const patchCanvas = document.getElementById("heroWatermarkPatch");
   const videoStage = document.getElementById("heroVideoStage");
   const heroSection = document.getElementById("hero");
   if (!video) return;
@@ -20,12 +18,6 @@
   video.defaultMuted = true;
   video.volume = 0;
   video.pause();
-
-  if (patchCanvas) {
-    patchCanvas.width = 68;
-    patchCanvas.height = 58;
-  }
-  const patchCtx = patchCanvas ? patchCanvas.getContext("2d", { alpha: false }) : null;
 
   const controller = {
     targetProgress: 0,
@@ -56,38 +48,16 @@
   const targetCount = 96;
   const cachedFrames = new Array(targetCount);
 
-  function updateWatermarkPatch(sourceMedia, srcW, srcH) {
-    if (!patchCtx || !sourceMedia || !srcW || !srcH) return;
-    try {
-      patchCtx.imageSmoothingEnabled = true;
-      patchCtx.imageSmoothingQuality = "high";
-      const sx = Math.floor(srcW * 0.80);
-      const sy = Math.floor(srcH * 0.84);
-      const sw = Math.max(16, Math.floor(srcW * 0.085));
-      const sh = Math.max(16, Math.floor(srcH * 0.13));
-      patchCtx.drawImage(sourceMedia, sx, sy, sw, sh, 0, 0, patchCanvas.width, patchCanvas.height);
-    } catch (_) { }
-  }
-
   video.addEventListener("loadeddata", () => {
     if (video.currentTime === 0) {
       try { video.currentTime = 0.001; } catch (_) { }
     }
-    if (video.readyState >= 2) {
-      updateWatermarkPatch(video, video.videoWidth, video.videoHeight);
-    }
   });
 
   video.addEventListener("seeked", () => {
-    if (video.readyState >= 2 && (!frameCanvas || !frameCanvas.classList.contains("is-active"))) {
-      updateWatermarkPatch(video, video.videoWidth, video.videoHeight);
-    }
     if (pendingCrispHandoff && !isActivelyScrubbing && frameCanvas) {
       pendingCrispHandoff = false;
       frameCanvas.classList.remove("is-active");
-      if (video.readyState >= 2) {
-        updateWatermarkPatch(video, video.videoWidth, video.videoHeight);
-      }
     }
   });
 
@@ -222,7 +192,6 @@
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(bmp, 0, 0, frameCanvas.width, frameCanvas.height);
-    updateWatermarkPatch(bmp, frameCanvas.width, frameCanvas.height);
     lastDrawnIdx = idx;
     return true;
   }
@@ -272,9 +241,6 @@
             }
           } else if (!video.seeking && frameCanvas.classList.contains("is-active")) {
             frameCanvas.classList.remove("is-active");
-            if (video.readyState >= 2) {
-              updateWatermarkPatch(video, video.videoWidth, video.videoHeight);
-            }
           }
         }
       } else if (duration > 0) {
