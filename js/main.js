@@ -50,16 +50,22 @@
     if (globalBar && docMax > 0) {
       globalBar.style.width = `${Math.min(100, (sy / docMax) * 100)}%`;
     }
-    if (header) header.classList.toggle("is-scrolled", sy > 36);
 
     if (heroSection) {
       const top = heroSection.offsetTop;
       const scrollable = Math.max(1, heroSection.offsetHeight - window.innerHeight);
-      const clamped = Math.max(0, Math.min(1, (sy - top) / scrollable));
+      // Finish video 100% at 88% of hero runway so finale holds cleanly before page content scrolls up!
+      const rawFrac = (sy - top) / scrollable;
+      const videoClamped = Math.max(0, Math.min(1, rawFrac / 0.88));
       if (window.Hero3DController) {
-        window.Hero3DController.setProgress(clamped);
+        window.Hero3DController.setProgress(videoClamped);
       }
-      updateHeroHUD(clamped);
+      updateHeroHUD(videoClamped);
+
+      // Show fixed header navbar ONLY after video finishes & content starts arriving
+      if (header) header.classList.toggle("is-scrolled", rawFrac >= 0.90);
+    } else if (header) {
+      header.classList.toggle("is-scrolled", sy > 36);
     }
   }
   window.addEventListener("scroll", () => {

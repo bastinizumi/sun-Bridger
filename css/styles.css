@@ -98,13 +98,19 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   width: 100%;
   z-index: 1000;
   border-bottom: 1px solid rgba(10, 27, 51, 0.08);
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
-  transition: background 0.3s, box-shadow 0.3s;
+  transform: translateY(-110%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.4s var(--ease-out), opacity 0.35s var(--ease-out), box-shadow 0.3s;
 }
 
 .site-header.is-scrolled {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
   background: rgba(255, 255, 255, 0.97);
   box-shadow: 0 8px 30px rgba(10, 27, 51, 0.08);
 }
@@ -366,12 +372,14 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
 }
 
 /* ==========================================================================
-   HERO: SILENT SCROLL-SCRUBBED VIDEO STORY (CLEAN BELOW HEADER, FULL UNCROPPED)
+   HERO: FULL-SCREEN HD COLORFUL SILENT VIDEO (ZERO GEMINI WATERMARK)
    ========================================================================== */
 
 .hero-sequence {
   position: relative;
-  height: 400vh;
+  height: 440vh;
+  background: #060f1d;
+  z-index: 20;
 }
 
 .hero-sticky {
@@ -382,21 +390,17 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   width: 100%;
   overflow: hidden;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  padding-top: 58px;
-  padding-bottom: 58px;
-  background: radial-gradient(circle at 50% 45%, #112645 0%, #071324 100%);
+  background: #060f1d;
 }
 
 .hero-video-stage {
   position: relative;
   width: 100%;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
+  background: #060f1d;
 }
 
 .hero-video,
@@ -405,8 +409,14 @@ button { font-family: inherit; cursor: pointer; border: none; background: none; 
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: 46% 42%;
   display: block;
+  /* Asymmetric zoom anchored near top-left pushes bottom-right Gemini sparkle completely offscreen while keeping top-left logo sharp! */
+  transform: scale(1.14);
+  transform-origin: 12% 8%;
+  /* Rich colorful HD cinema grade */
+  filter: contrast(1.11) saturate(1.26) brightness(1.04);
 }
 
 .hero-video {
@@ -2055,13 +2065,26 @@ body.js-anim .reveal-3d.is-revealed {
   .reasons-grid { grid-template-columns: 1fr 1fr; }
 }
 
+@media (max-width: 768px) and (orientation: portrait) {
+  .hero-video-stage {
+    height: auto;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+  .hero-video,
+  .hero-frame-canvas {
+    object-fit: cover;
+    transform: scale(1.14);
+    transform-origin: 12% 8%;
+  }
+}
+
 @media (max-width: 640px) {
   .site-header__inner { padding: 9px 0; gap: 10px; }
   .brand-badge__img { height: 28px; }
   .btn-call-text { display: none; }
   .btn-cta-sm { padding: 8px 13px; font-size: 10.5px; }
-  .hero-sticky { padding-top: 48px; padding-bottom: 50px; }
-  .hero-hud { padding: 10px 4vw 14px; gap: 10px; }
+  .hero-hud { padding: 12px 4vw 16px; gap: 10px; }
   .hero-scroll-hint { font-size: 9.5px; }
   .about-pillar-card { padding: 24px 20px; }
   .about-mission-bar { flex-direction: column; align-items: flex-start; padding: 20px; }

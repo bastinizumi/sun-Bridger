@@ -36,7 +36,7 @@
 
   video.addEventListener("loadeddata", () => {
     if (video.currentTime === 0) {
-      try { video.currentTime = 0.001; } catch (_) {}
+      try { video.currentTime = 0.001; } catch (_) { }
     }
   });
 
@@ -102,7 +102,7 @@
           createImageBitmap(bufVid).then((bmp) => {
             if (!stopped) cachedFrames[bucket] = bmp;
             else if (bmp.close) bmp.close();
-          }).catch(() => {});
+          }).catch(() => { });
         }
       }
       if (bufVid.ended || bufVid.currentTime >= (bufVid.duration || 10) - 0.08) {
@@ -152,6 +152,23 @@
     const bmp = findNearestFrame(idx);
     if (bmp && ctx) {
       ctx.drawImage(bmp, 0, 0, frameCanvas.width, frameCanvas.height);
+      // Clean soft patch over bottom-right AI sparkle corner before edge overscan
+      const cw = frameCanvas.width;
+      const ch = frameCanvas.height;
+      ctx.save();
+      ctx.filter = "blur(6px)";
+      ctx.drawImage(
+        bmp,
+        Math.floor(cw * 0.78),
+        Math.floor(ch * 0.80),
+        Math.floor(cw * 0.11),
+        Math.floor(ch * 0.16),
+        Math.floor(cw * 0.89),
+        Math.floor(ch * 0.82),
+        Math.ceil(cw * 0.12),
+        Math.ceil(ch * 0.19)
+      );
+      ctx.restore();
       lastDrawnIdx = idx;
     }
   }
