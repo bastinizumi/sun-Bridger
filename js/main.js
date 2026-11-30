@@ -26,10 +26,18 @@
     });
   }
 
-  // --- 2. SCROLL-DRIVEN VIDEO STORY HUD (001 / 114 -> 114 / 114) ---
+  // --- 2. NAVIGATION ACCESS & VIDEO-COMPLETION SCROLL GATE ---
   const heroSection = document.getElementById("hero");
   const frameCurrent = document.getElementById("frameCurrent");
   const heroProgressFill = document.getElementById("heroProgressFill");
+
+  function syncHeaderHeight() {
+    if (header && header.offsetHeight) {
+      document.documentElement.style.setProperty("--header-h", `${header.offsetHeight}px`);
+    }
+  }
+  syncHeaderHeight();
+  window.addEventListener("resize", syncHeaderHeight, { passive: true });
 
   function updateHeroHUD(progress) {
     const clamped = Math.max(0, Math.min(1, progress));
@@ -42,10 +50,47 @@
     window.Hero3DController.onProgressChange = updateHeroHUD;
   }
 
+  let navJumpUntil = 0;
   let scrollTickPending = false;
+
+  // Smooth navbar anchor jumps cleanly bypass hero scroll gate so user can navigate anytime
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener("click", (e) => {
+      const targetId = anchor.getAttribute("href");
+      if (!targetId || targetId === "#") return;
+      const targetEl = document.querySelector(targetId);
+      if (!targetEl) return;
+      e.preventDefault();
+      navJumpUntil = Date.now() + 1400;
+      if (targetId === "#hero") {
+        if (window.Hero3DController && window.Hero3DController.snapTo) {
+          window.Hero3DController.snapTo(0);
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        if (window.Hero3DController && window.Hero3DController.snapTo) {
+          window.Hero3DController.snapTo(1);
+        }
+        targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  });
+
+  // Prevent overly fast wheel flings from skipping past hero before video finishes playing through
+  window.addEventListener("wheel", (e) => {
+    if (!heroSection || e.ctrlKey || Date.now() < navJumpUntil || e.deltaY <= 0) return;
+    const heroTop = heroSection.offsetTop;
+    const scrollable = Math.max(1, heroSection.offsetHeight - window.innerHeight);
+    const heroExitY = heroTop + scrollable * 0.94;
+    if (window.scrollY < heroExitY && e.deltaY > 135) {
+      e.preventDefault();
+      window.scrollBy({ top: 135, behavior: "instant" });
+    }
+  }, { passive: false });
+
   function applyScroll() {
     scrollTickPending = false;
-    const sy = window.scrollY;
+    let sy = window.scrollY;
     const docMax = document.documentElement.scrollHeight - window.innerHeight;
     if (globalBar && docMax > 0) {
       globalBar.style.width = `${Math.min(100, (sy / docMax) * 100)}%`;
@@ -54,19 +99,25 @@
     if (heroSection) {
       const top = heroSection.offsetTop;
       const scrollable = Math.max(1, heroSection.offsetHeight - window.innerHeight);
-      // Finish video 100% at 88% of hero runway so finale holds cleanly before page content scrolls up!
-      const rawFrac = (sy - top) / scrollable;
-      const videoClamped = Math.max(0, Math.min(1, rawFrac / 0.88));
-      if (window.Hero3DController) {
-        window.Hero3DController.setProgress(videoClamped);
-      }
-      updateHeroHUD(videoClamped);
+      let rawFrac = (sy - top) / scrollable;
+      const controller = window.Hero3DController;
 
-      // Show fixed header navbar ONLY after video finishes & content starts arriving
-      if (header) header.classList.toggle("is-scrolled", rawFrac >= 0.90);
-    } else if (header) {
-      header.classList.toggle("is-scrolled", sy > 36);
+      // Hold inside hero runway if scroll tries to enter next content before video finishes 100%
+      if (Date.now() >= navJumpUntil && rawFrac > 0.94 && controller && controller.smoothProgress < 0.96) {
+        const holdY = top + Math.floor(scrollable * 0.91);
+        window.scrollTo({ top: holdY, behavior: "instant" });
+        sy = holdY;
+        rawFrac = (sy - top) / scrollable;
+      }
+
+      const videoClamped = Math.max(0, Math.min(1, rawFrac / 0.86));
+      if (controller) {
+        controller.setProgress(videoClamped);
+      }
+      updateHeroHUD(controller ? controller.smoothProgress : videoClamped);
     }
+
+    if (header) header.classList.toggle("is-scrolled", sy > 24);
   }
   window.addEventListener("scroll", () => {
     if (!scrollTickPending) {
