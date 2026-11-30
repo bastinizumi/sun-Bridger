@@ -140,10 +140,10 @@
       }
 
       const videoClamped = Math.max(0, Math.min(1, rawFrac / 0.86));
-      if (controller) {
-        controller.setProgress(videoClamped);
+      if (Date.now() >= navJumpUntil) {
+        if (controller) controller.setProgress(videoClamped);
+        updateHeroHUD(controller ? controller.smoothProgress : videoClamped);
       }
-      updateHeroHUD(controller ? controller.smoothProgress : videoClamped);
     }
 
     if (header) header.classList.toggle("is-scrolled", sy > 24);
