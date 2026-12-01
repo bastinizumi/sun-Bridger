@@ -402,7 +402,7 @@ button {
 
 .hero-sequence {
   position: relative;
-  height: 580vh;
+  height: 780vh;
   background: #060f1d;
   z-index: 20;
 }
@@ -2294,7 +2294,7 @@ body.js-anim .reveal-3d.is-revealed {
 
 @media (max-width: 900px) {
   .hero-sequence {
-    height: 280vh;
+    height: 540vh;
   }
 
   .section-pad {
@@ -2339,7 +2339,7 @@ body.js-anim .reveal-3d.is-revealed {
   }
 
   .hero-sequence {
-    height: 260vh;
+    height: 460vh;
   }
 }
 
@@ -2351,7 +2351,7 @@ body.js-anim .reveal-3d.is-revealed {
 
 @media (max-width: 768px) and (orientation: portrait) {
   .hero-sequence {
-    height: 230vh;
+    height: 500vh;
     background: #ffffff;
   }
 

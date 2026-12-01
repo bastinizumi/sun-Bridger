@@ -40,12 +40,13 @@
   let duration = 0;
   let lastSeekAt = 0;
   let lastMoveAt = 0;
+  let lastTickAt = 0;
   let lastDrawnIdx = -1;
   let cacheComplete = false;
   let maxCachedIdx = -1;
   let isActivelyScrubbing = false;
   let pendingCrispHandoff = false;
-  const targetCount = 72;
+  const targetCount = isTouch ? 64 : 114;
   const cachedFrames = new Array(targetCount);
 
   video.addEventListener("loadeddata", () => {
@@ -67,7 +68,7 @@
     video.volume = 0;
     video.pause();
     video.currentTime = 0;
-    if (!isTouch && frameCanvas) {
+    if (frameCanvas) {
       startDesktopFrameCache();
     }
   });
@@ -205,16 +206,22 @@
 
   function tick(now) {
     if (isHeroVisible && !document.hidden) {
+      const dt = Math.min(34, Math.max(8, now - (lastTickAt || now)));
+      lastTickAt = now;
       const diff = controller.targetProgress - controller.smoothProgress;
-      const isMoving = Math.abs(diff) > 0.0012;
+      const isMoving = Math.abs(diff) > 0.0008;
       if (isMoving) {
-        controller.smoothProgress += diff * 0.28;
+        const factor = Math.min(0.25, 0.08 * (dt / 16.67));
+        const maxStep = 0.0085 * (dt / 16.67);
+        const rawStep = diff * factor;
+        const clampedStep = Math.sign(rawStep) * Math.min(Math.abs(rawStep), maxStep);
+        controller.smoothProgress += Math.abs(clampedStep) < Math.abs(diff) ? clampedStep : diff;
         lastMoveAt = now;
       } else {
         controller.smoothProgress = controller.targetProgress;
       }
 
-      isActivelyScrubbing = isMoving || (now - lastMoveAt < 140);
+      isActivelyScrubbing = isMoving || (now - lastMoveAt < 180);
       const p = controller.smoothProgress;
       if (videoStage) {
         videoStage.classList.toggle("is-finale", p >= 0.902);

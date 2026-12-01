@@ -105,15 +105,15 @@
     }
   });
 
-  // Prevent overly fast wheel flings from skipping past hero before video finishes playing through
+  // Prevent overly fast wheel flings (forward & reverse) inside hero for silky slow scrubbing
   window.addEventListener("wheel", (e) => {
-    if (!heroSection || e.ctrlKey || Date.now() < navJumpUntil || e.deltaY <= 0) return;
+    if (!heroSection || e.ctrlKey || Date.now() < navJumpUntil) return;
     const heroTop = heroSection.offsetTop;
     const scrollable = Math.max(1, heroSection.offsetHeight - window.innerHeight);
-    const heroExitY = heroTop + scrollable * 0.94;
-    if (window.scrollY < heroExitY && e.deltaY > 135) {
+    const heroExitY = heroTop + scrollable * 0.92;
+    if (window.scrollY < heroExitY && Math.abs(e.deltaY) > 78) {
       e.preventDefault();
-      window.scrollBy({ top: 135, behavior: "instant" });
+      window.scrollBy({ top: Math.sign(e.deltaY) * 78, behavior: "instant" });
     }
   }, { passive: false });
 
@@ -131,15 +131,15 @@
       let rawFrac = (sy - top) / scrollable;
       const controller = window.Hero3DController;
 
-      // Hold inside hero runway if scroll tries to enter next content before video finishes 100%
-      if (Date.now() >= navJumpUntil && rawFrac > 0.94 && controller && controller.smoothProgress < 0.96) {
-        const holdY = top + Math.floor(scrollable * 0.91);
+      // Hard lock before hero ends (both desktop & mobile) until video finishes 100% (114/114)
+      if (Date.now() >= navJumpUntil && rawFrac > 0.88 && controller && controller.smoothProgress < 0.985) {
+        const holdY = top + Math.floor(scrollable * 0.85);
         window.scrollTo({ top: holdY, behavior: "instant" });
         sy = holdY;
         rawFrac = (sy - top) / scrollable;
       }
 
-      const videoClamped = Math.max(0, Math.min(1, rawFrac / 0.86));
+      const videoClamped = Math.max(0, Math.min(1, rawFrac / 0.82));
       if (Date.now() >= navJumpUntil) {
         if (controller) controller.setProgress(videoClamped);
         updateHeroHUD(controller ? controller.smoothProgress : videoClamped);
